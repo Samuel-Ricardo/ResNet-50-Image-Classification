@@ -5,7 +5,6 @@ print("=" * 60)
 print("LAB 7 - ResNet-50 Image Classification - Validation")
 print("=" * 60)
 
-
 try:
     import mindspore
     print(f"[OK] MindSpore version: {mindspore.__version__}")
@@ -13,14 +12,12 @@ except ImportError:
     print("[FAIL] MindSpore not available")
     sys.exit(1)
 
-
 try:
     from easydict import EasyDict as edict
     print("[OK] easydict available")
 except ImportError:
     print("[FAIL] easydict not available")
     sys.exit(1)
-
 
 try:
     from model import resnet50, ResidualBlock, ResNet
@@ -30,11 +27,9 @@ except Exception as e:
     print(f"[FAIL] Model instantiation: {e}")
     sys.exit(1)
 
-
 try:
     import numpy as np
     from mindspore import Tensor
-
 
     dummy_input = Tensor(
         np.random.randn(1, 3, 224, 224).astype(np.float32)
@@ -45,7 +40,6 @@ try:
 except Exception as e:
     print(f"[FAIL] Forward pass: {e}")
     sys.exit(1)
-
 
 import os
 
@@ -61,7 +55,6 @@ for path in data_paths:
         print(f"[OK] Dataset found: {path} ({len(classes)} classes)")
     else:
         print(f"[WARN] Dataset not found: {path} (download required)")
-
 
 ckpt_path = (
     "model_resnet/resnet50_ascend_v170_imagenet2012_"

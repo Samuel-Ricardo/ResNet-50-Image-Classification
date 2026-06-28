@@ -1,6 +1,5 @@
 #%%
 
-
 import os
 import numpy as np
 import matplotlib.pyplot as plt
@@ -23,7 +22,6 @@ from mindspore.train.serialization import load_checkpoint, load_param_into_net
 
 from model import resnet50
 
-
 context.set_context(
     mode=context.GRAPH_MODE,
     device_target="CPU"
@@ -32,7 +30,6 @@ context.set_context(
 
 
 #%%
-
 cfg = edict({
     'data_path': 'flowers/flower_photos_train',
     'test_path': 'flowers/flower_photos_test',
@@ -59,7 +56,6 @@ cfg = edict({
 
 
 #%%
-
 def read_data(path, config, usage="train"):
     dataset = ds.ImageFolderDataset(
         path,
@@ -124,7 +120,6 @@ def read_data(path, config, usage="train"):
 
 
 #%%
-
 de_train = read_data(cfg.data_path, cfg, usage="train")
 de_test = read_data(cfg.test_path, cfg, usage="test")
 
@@ -141,9 +136,7 @@ print(
 
 #%%
 
-
 net = resnet50(class_num=cfg.num_class)
-
 
 PRETRAINED_CKPT = (
     "model_resnet/resnet50_ascend_v170_imagenet2012_"
@@ -151,7 +144,6 @@ PRETRAINED_CKPT = (
 )
 
 param_dict = load_checkpoint(PRETRAINED_CKPT)
-
 
 param_dict["end_point.weight"] = mindspore.Parameter(
     Tensor(param_dict["end_point.weight"][:5, :], mindspore.float32),
@@ -162,19 +154,16 @@ param_dict["end_point.bias"] = mindspore.Parameter(
     name="variable"
 )
 
-
 load_param_into_net(net, param_dict)
 #%%
 
 
 #%%
 
-
 loss = nn.SoftmaxCrossEntropyWithLogits(
     sparse=True,
     reduction="mean"
 )
-
 
 train_step_size = de_train.get_dataset_size()
 
@@ -186,7 +175,6 @@ lr = nn.cosine_decay_lr(
     decay_epoch=cfg.epoch_size
 )
 
-
 opt = Momentum(
     net.trainable_params(),
     lr,
@@ -195,9 +183,7 @@ opt = Momentum(
     loss_scale=cfg.loss_scale_num
 )
 
-
 loss_scale = FixedLossScaleManager(cfg.loss_scale_num, False)
-
 
 model = Model(
     net,
@@ -210,15 +196,12 @@ model = Model(
 
 
 #%%
-
 loss_cb = LossMonitor(per_print_times=train_step_size)
-
 
 ckpt_config = CheckpointConfig(
     save_checkpoint_steps=cfg.save_checkpoint_steps,
     keep_checkpoint_max=1
 )
-
 
 ckpoint_cb = ModelCheckpoint(
     prefix=cfg.prefix,
@@ -228,19 +211,16 @@ ckpoint_cb = ModelCheckpoint(
 
 print("============== Starting Training ==============")
 
-
 model.train(
     cfg.epoch_size,
     de_train,
     callbacks=[loss_cb, ckpoint_cb],
     dataset_sink_mode=True
 )
-
 #%%
 
 
 #%%
-
 
 metric = model.eval(de_test)
 print(metric)

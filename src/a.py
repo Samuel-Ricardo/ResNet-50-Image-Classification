@@ -1,23 +1,14 @@
 #%%
 
-
 from easydict import EasyDict as edict
-
 import os
-
 import numpy as np
-
 import matplotlib.pyplot as plt
 
-
 import mindspore
-
 import mindspore.dataset as ds
-
 from mindspore.dataset.vision import c_transforms as vision
-
 from mindspore import context
-
 
 context.set_context(
     mode=context.GRAPH_MODE,
@@ -28,11 +19,8 @@ context.set_context(
 
 #%%
 
-
 cfg = edict({
-
     'data_path': 'flowers/flower_photos_train',
-
     'test_path': 'flowers/flower_photos_test',
     'data_size': 3616,
     'HEIGHT': 224,
@@ -44,7 +32,6 @@ cfg = edict({
     '_G_STD': 1,
     '_B_STD': 1,
     '_RESIZE_SIDE_MIN': 256,
-
     '_RESIZE_SIDE_MAX': 512,
 
     'batch_size': 32,
@@ -55,16 +42,13 @@ cfg = edict({
     'prefix': 'resnet-ai',
     'directory': './model_resnet',
     'save_checkpoint_steps': 10,
-
 })
 #%%
 
 
 #%%
 
-
 def read_data(path, config, usage="train"):
-
     dataset = ds.ImageFolderDataset(
         path,
         class_indexing={
@@ -76,27 +60,20 @@ def read_data(path, config, usage="train"):
         }
     )
 
-
     decode_op = vision.Decode()
-
 
     normalize_op = vision.Normalize(
         mean=[cfg._R_MEAN, cfg._G_MEAN, cfg._B_MEAN],
         std=[cfg._R_STD, cfg._G_STD, cfg._B_STD]
     )
 
-
     resize_op = vision.Resize(cfg._RESIZE_SIDE_MIN)
-
 
     center_crop_op = vision.CenterCrop((cfg.HEIGHT, cfg.WIDTH))
 
-
     horizontal_flip_op = vision.RandomHorizontalFlip()
 
-
     channelswap_op = vision.HWC2CHW()
-
 
     random_crop_decode_resize_op = vision.RandomCropDecodeResize(
         (cfg.HEIGHT, cfg.WIDTH),
@@ -104,7 +81,6 @@ def read_data(path, config, usage="train"):
         (1.0, 1.0),
         max_attempts=100
     )
-
 
     if usage == 'train':
         dataset = dataset.map(
@@ -115,7 +91,6 @@ def read_data(path, config, usage="train"):
             input_columns="image",
             operations=horizontal_flip_op
         )
-
     else:
         dataset = dataset.map(
             input_columns="image",
@@ -130,7 +105,6 @@ def read_data(path, config, usage="train"):
             operations=center_crop_op
         )
 
-
     dataset = dataset.map(
         input_columns="image",
         operations=normalize_op
@@ -140,14 +114,11 @@ def read_data(path, config, usage="train"):
         operations=channelswap_op
     )
 
-
     if usage == 'train':
         dataset = dataset.shuffle(buffer_size=10000)
         dataset = dataset.batch(cfg.batch_size, drop_remainder=True)
-
     else:
         dataset = dataset.batch(1, drop_remainder=True)
-
 
     dataset = dataset.repeat(1)
     dataset.map_model = 4
@@ -157,7 +128,6 @@ def read_data(path, config, usage="train"):
 
 
 #%%
-
 de_train = read_data(cfg.data_path, cfg, usage="train")
 de_test = read_data(cfg.test_path, cfg, usage="test")
 
@@ -165,7 +135,6 @@ print(
     'Number of training datasets: ',
     de_train.get_dataset_size() * cfg.batch_size
 )
-
 print(
     'Number of test datasets: ',
     de_test.get_dataset_size()
@@ -174,7 +143,6 @@ print(
 
 
 #%%
-
 data_next = de_train.create_dict_iterator(
     output_numpy=True
 ).__next__()
@@ -187,7 +155,6 @@ print(
     'Label style of an image: ',
     data_next['label'][0]
 )
-
 
 plt.figure()
 plt.imshow(data_next['image'][0, 0, ...])

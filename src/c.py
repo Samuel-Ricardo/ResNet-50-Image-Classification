@@ -1,6 +1,5 @@
 #%%
 
-
 import numpy as np
 from easydict import EasyDict as edict
 
@@ -16,7 +15,6 @@ from mindspore.train.serialization import load_checkpoint, load_param_into_net
 
 from model import resnet50
 
-
 context.set_context(
     mode=context.GRAPH_MODE,
     device_target="CPU"
@@ -25,7 +23,6 @@ context.set_context(
 
 
 #%%
-
 cfg = edict({
     'test_path': 'flowers/flower_photos_test',
     'HEIGHT': 224,
@@ -45,7 +42,6 @@ cfg = edict({
 
 
 #%%
-
 def read_data_test(path, config):
     dataset = ds.ImageFolderDataset(
         path,
@@ -88,15 +84,12 @@ def read_data_test(path, config):
 
 
 #%%
-
 net = resnet50(class_num=cfg.num_class)
-
 
 TRAINED_CKPT = "./model_resnet/resnet-ai-5_113.ckpt"
 
 param_dict = load_checkpoint(TRAINED_CKPT)
 load_param_into_net(net, param_dict)
-
 
 loss = nn.SoftmaxCrossEntropyWithLogits(
     sparse=True,
@@ -125,13 +118,11 @@ model = Model(
 
 
 #%%
-
 de_test = read_data_test(cfg.test_path, cfg)
 #%%
 
 
 #%%
-
 
 class_names = {
     0: 'daisy',
@@ -145,11 +136,9 @@ for i in range(10):
     test_ = de_test.create_dict_iterator().__next__()
     test = Tensor(test_['image'], mindspore.float32)
 
-
     predictions = model.predict(test)
     predictions = predictions.asnumpy()
     true_label = test_['label'].asnumpy()
-
 
     p_np = predictions[0, :]
     pre_label = np.argmax(p_np)
