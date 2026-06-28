@@ -111,9 +111,8 @@ python validate.py
 
 ## Arquivos-chave
 
-- src/model.py — arquitetura ResNet-50 completa
-- src/a.py — imports, configuração e pipeline de dados
-- src/b.py — treinamento e avaliação
-- src/c.py — predição com modelo treinado
-- src/validate.py — validação estrutural
-- src/questoes.py — respostas da questão do Lab (camadas, épocas, classes)
+- src/model.py
+- src/a.py
+- src/b.py
+- src/c.py
+- src/validate.py
